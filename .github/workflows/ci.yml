@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install package and dev tools
+        run: python -m pip install -e ".[dev]" build wheel
+      - name: Compile check
+        run: python -m compileall -q src tests
+      - name: Ruff lint and format check
+        run: |
+          python -m ruff check .
+          python -m ruff format --check .
+      - name: Mypy strict type check
+        run: python -m mypy --strict src/ueso
+      - name: Pytest suite
+        run: python -m pytest -q
+      - name: Build wheel and sdist
+        run: python -m build

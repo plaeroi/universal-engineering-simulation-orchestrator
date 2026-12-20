@@ -1,0 +1,4 @@
+include tests/__init__.py
+include examples/synthetic_success.json examples/synthetic_retry.json
+include CHANGELOG.md
+recursive-include docs *.md

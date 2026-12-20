@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "name": "synthetic-beam-demo",
+  "adapter_name": "synthetic",
+  "description": "Deterministic synthetic simulation example",
+  "parameters": [
+    { "key": "mode", "value": "success" },
+    { "key": "delay_seconds", "value": 0.05 },
+    { "key": "output_value", "value": 123.45 }
+  ],
+  "expected_outputs": [
+    {
+      "name": "result_json",
+      "artifact_type": "synthetic-json-result",
+      "relative_path": "synthetic_result.json",
+      "required": true,
+      "description": "Synthetic JSON output"
+    }
+  ],
+  "retry_policy": {
+    "max_attempts": 2,
+    "initial_delay_seconds": 0.05,
+    "max_delay_seconds": 1.0,
+    "backoff_multiplier": 2.0,
+    "retryable_error_codes": ["TRANSIENT_FAILURE"]
+  },
+  "timeout_policy": {
+    "prepare_timeout_seconds": 10.0,
+    "run_timeout_seconds": 30.0,
+    "collect_timeout_seconds": 10.0,
+    "cleanup_timeout_seconds": 5.0
+  }
+}

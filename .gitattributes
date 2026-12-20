@@ -1,0 +1,6 @@
+*.png binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.py diff=python
+*.md diff=markdown

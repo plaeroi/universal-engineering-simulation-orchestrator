@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0.0",
+  "name": "synthetic-retry-demo",
+  "adapter_name": "synthetic",
+  "description": "Deterministic synthetic simulation demonstrating transient failure and retry",
+  "parameters": [
+    { "key": "mode", "value": "transient_fail_then_succeed" },
+    { "key": "fail_until_attempt", "value": 2 },
+    { "key": "delay_seconds", "value": 0.02 }
+  ],
+  "retry_policy": {
+    "max_attempts": 3,
+    "initial_delay_seconds": 0.02,
+    "max_delay_seconds": 0.2,
+    "backoff_multiplier": 2.0,
+    "retryable_error_codes": ["TRANSIENT_FAILURE"]
+  }
+}

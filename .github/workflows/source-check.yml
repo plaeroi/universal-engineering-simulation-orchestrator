@@ -1,0 +1,28 @@
+name: Source safety
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Reject private files and common credential markers
+        shell: python
+        run: |
+          import pathlib, re, subprocess
+          files = subprocess.check_output(["git", "ls-files", "-z"]).decode().split(chr(0))
+          blocked = 0
+          for name in filter(None, files):
+              p = pathlib.Path(name)
+              if p.is_symlink():
+                  raise SystemExit("Review symbolic links before publishing")
+              local = (p.name == ".env" or p.name.startswith(".env.")) and not p.name.endswith(".example")
+              sensitive = p.suffix.lower() in {".pfx", ".p12", ".key", ".sqlite3"} or p.name == "credentials.json"
+              marker = re.search(rb"-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{32,}|AKIA[A-Z0-9]{16}", p.read_bytes())
+              blocked += int(bool(local or sensitive or marker))
+          if blocked:
+              raise SystemExit(f"Review {blocked} flagged files privately")
