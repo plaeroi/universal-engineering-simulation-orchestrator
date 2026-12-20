@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import sys
 
 from ueso.contracts import ProcessIdentity, RecoveryClassification
 
@@ -11,7 +12,7 @@ def capture_process_create_time(pid: int) -> str | None:
     """Best-effort capture of OS process creation timestamp for PID-reuse detection."""
     if pid <= 0:
         return None
-    if os.name == "nt":
+    if sys.platform == "win32":
         try:
             import ctypes
             from ctypes import wintypes
@@ -52,7 +53,7 @@ def probe_process_identity(identity: ProcessIdentity) -> tuple[RecoveryClassific
     if pid <= 0:
         return RecoveryClassification.PROCESS_MISSING, "Invalid non-positive PID"
 
-    if os.name == "nt":
+    if sys.platform == "win32":
         try:
             import ctypes
             from ctypes import wintypes
